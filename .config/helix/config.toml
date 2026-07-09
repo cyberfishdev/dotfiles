@@ -1,0 +1,80 @@
+theme = "catppuccin_macchiato"
+
+[editor]
+line-number = "relative"
+mouse = true
+end-of-line-diagnostics = "disable"
+cursorline = true
+true-color = true
+
+
+[editor.gutters]
+layout = ["diff", "line-numbers",  "spacer"]
+# layout = ["diff", "diagnostics", "line-numbers",  "spacer"]
+
+
+
+[editor.inline-diagnostics]
+cursor-line = "warning" # Show inline diagnostics when the cursor is on the line
+other-lines = "disable" # Don't expand diagnostics unless the cursor is on the line
+
+[editor.lsp]
+# Disable automatically popups of signature parameter help
+auto-signature-help = false
+# Show LSP messages in the status line
+display-messages = true
+
+[editor.statusline]
+left = ["mode", "version-control","spinner", "file-name"]
+center = []
+right = ["diagnostics", "file-type"]
+separator = "│"
+mode.normal = "NORMAL"
+mode.insert = "INSERT"
+mode.select = "SELECT"
+diagnostics = ["warning", "error"]
+workspace-diagnostics = ["warning", "error"]
+
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.file-picker]
+hidden = true
+
+# Keybinds Normal mode
+[keys.normal]
+
+# More intuitive x motion 
+x = "select_line_below"
+X = "select_line_above"
+
+
+[keys.normal.space]
+# Common integrations
+
+space = [
+      ":write"
+        ]
+
+# Lazygit
+l = [
+    ":write-all",
+    ":new",
+    ":insert-output lazygit",
+    ":buffer-close!",
+    ":redraw",
+    ":reload-all"
+]
+
+# Yazi
+e = [
+  ':sh rm -f /tmp/unique-file',
+  ':insert-output yazi %{buffer_name} --chooser-file=/tmp/unique-file',
+  ':insert-output echo "\x1b[?1049h\x1b[?2004h" > /dev/tty',
+  ':open %sh{cat /tmp/unique-file}',
+  ':redraw',
+]
+

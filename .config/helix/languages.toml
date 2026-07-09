@@ -1,0 +1,23 @@
+################## Python ########################
+
+[[language]]
+name = "python"
+language-servers = ["pyright"]
+auto-format = true
+scope = "source.python"
+roots = ["pyproject.toml", "setup.py", "poetry.lock", "uv.lock", "pyrightconfig.json", "requirements.txt", ".venv/"]
+
+[language-server.pyright]
+command = "pyright-langserver"
+args = ["--stdio"]
+
+# [language-server.pyright.config]
+# python.analysis.venvPath = "."
+# python.analysis.venv = ".venv"
+
+
+[language.formatter]
+command = "ruff"
+args = ["format", "-"]
+
+################################################

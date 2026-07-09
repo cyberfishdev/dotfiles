@@ -1,0 +1,132 @@
+[
+	{
+		"position": "top",
+		"height": 28,
+		"layer": "top",
+		"reload_style_on_change": true,
+        "exclusive": true,
+ 
+		"modules-left": [ "niri/workspaces" ],
+		"modules-center": [ "clock" ],
+ 	"modules-right": [ "network",  "bluetooth", "wireplumber#source", "wireplumber", "backlight", "niri/language", "battery" ],
+        // Add: custom: nightmode, powemenu/notification
+
+
+        "niri/workspaces": {
+	"format": "{icon}",
+	"format-icons": {
+		// Named workspaces
+		// (you need to configure them in niri)
+		// "browser": "",
+		// "discord": "",
+
+		// Icons by state
+		"active": " ",
+		"default": " "
+	}
+},
+
+    "niri/language": {
+        "format": "  {}",
+        "format-en": "en",
+        "format-de": "de"
+    },
+
+    "network": {
+    "format": "{ifname}",
+    // Wifi
+    "format-wifi": "󰖩  {essid}",
+    "format-disabled": "󰖪 ",
+    "format-disconnected": "󰲜  lo", //An empty format will hide the module.
+    "tooltip-format-wifi": "{ifname} | {ipaddr}/{cidr} | 󰖩  ({signalStrength}%)",
+    // Ethernet
+    "format-ethernet": "  {ifname}",
+    "tooltip-format-ethernet": "{ipaddr}/{cidr}",
+
+    "tooltip-format-disconnected": "disconnected",
+    "max-length": 20
+},
+
+
+"backlight": {
+    "device": "intel_backlight",
+    "format": "{percent}% {icon}",
+    "format-icons": ["󰃞", "󰃟", "󰃠"]
+},
+
+"bluetooth": {
+	"format": " {status}",
+	"format-connected": " {device_alias}",
+	"format-connected-battery": " {device_alias} {device_battery_percentage}%",
+	// "format-device-preference": [ "device1", "device2" ], // preference list deciding the displayed device
+	"tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
+	"tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
+	"tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+	"tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%"
+},
+
+"battery": {
+    "bat": "BAT0",
+    "interval": 60,
+    "states": {
+        "warning": 30,
+        "critical": 15
+    },
+    "format": "{icon} {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+    "max-length": 25
+},
+
+"wireplumber": {
+    "format": "{volume}% {icon}",
+    "format-muted": " 󰝟",
+    "on-click": "wpctl set-mute @DEFAULT_SINK@ toggle",
+    "format-icons": ["", "", ""]
+},
+
+"wireplumber#source": {
+    "node-type": "Audio/Source",
+    "format": "{volume}% 󰍬",
+    "format-muted": "󰍭",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "scroll-step": 5,
+},
+
+    "clock#date": {
+        "format": "  {:%A %d-%m-%Y}",
+        "format-alt": "{:%A, %B %d, %Y (%R)}  ",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "tooltip": false,
+        "calendar": {
+                    "mode"          : "month",
+                    },
+        "actions":  {
+                    "on-click": "bash ./scripts/calendar_widget.sh",
+                    "on-click-right": "bash ./scripts/calendar_widget.sh",
+                    "on-scroll-up": "tz_up",
+                    "on-scroll-down": "tz_down",
+                    "on-scroll-up": "shift_up",
+                    "on-scroll-down": "shift_down"
+                    }
+    },
+    "clock": {
+        "format": "  {:%H:%M  |    %A %d.%m.%Y}",
+        "format-alt": "{:%A, %B %d, %Y (%R)}  ",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "tooltip": false,
+        "on-click": "$HOME/.config/waybar/scripts/calendar_widget.sh",
+        "calendar": {
+                    "mode"          : "month",
+                    },
+        "actions":  {
+                    "on-click": "shift_up",
+                    "on-click-right": "tz_up",
+                    "on-scroll-up": "tz_up",
+                    "on-scroll-down": "tz_down",
+                    "on-scroll-up": "shift_up",
+                    "on-scroll-down": "shift_down"
+                    }
+    }
+    }
+]
+
