@@ -1,0 +1,15 @@
+#!/usr/bin/env zsh
+
+# Create a nix devshell with the packages provided
+
+if (( $# == 0 )); then
+    echo "Usage: shell <package1> <package2> ..."
+    return 1
+fi
+
+local args=()
+for pkg in "$@"; do
+    args+=("nixpkgs#${pkg}")
+done
+
+nix shell "${args[@]}"
