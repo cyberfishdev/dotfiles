@@ -18,22 +18,102 @@ function ssh-genfido() {
 
 # Enter a Nix shell with specified packages
 function shell() {
-    local pkgs="$@"
-    if [[ -z "$pkgs" ]]; then
+    if (( $# == 0 )); then
         echo "Usage: shell <package1> <package2> ..."
         return 1
     fi
-    nix shell "$(for p in ${pkgs}; do echo "nixpkgs#$p"; done)"
+
+    local args=()
+    for pkg in "$@"; do
+        args+=("nixpkgs#${pkg}")
+    done
+
+    nix shell "${args[@]}"
 }
 
 
-function search() {
+function size() {
+    local file="$1"
+    if [[ -z "$file" ]]; then
+        echo "Usage: size <file|folder>"
+        return 1
+    fi
+    du -h -d 0 "${file}"
+}
+
+function nixs() {
     local package="$1"
     if [[ -z "$package" ]]; then
         echo "Usage: search <package>"
         return 1
     fi
     nh search --limit 5 "${package}"
+}
+
+function nixpval() {
+    local COL_GREEN=$'\e[32m'
+    local COL_RED=$'\e[31m'
+    local COL_RESET=$'\e[0m'
+
+    local regex query tmp package width=0
+    declare -A found
+
+    #(($#)) || return 2
+
+    if (($# == 0)); then
+        printf 'nixpval - A small function to check if packages are valid nixpkgs\n'
+        printf 'Usage: nixpval <package1> [package2 ...]\n'
+        return 0
+    fi
+
+
+    for package in "$@"; do
+        [[ ! "$package" =~ ^[a-zA-Z0-9+._-]+$ ]] && { printf 'Invalid package name: %s\n' "$package" >&2; return 2; }
+        ((${#package} > width)) && width=${#package}
+    done
+
+    # Determine current system platform using impure evaluation
+    local system
+    system="$(nix eval --raw --impure --expr 'builtins.currentSystem')" || return 1
+
+    # Build regex query for the detected platform
+    regex="$(IFS='|'; printf '%s' "$*")"
+    query="^legacyPackages\\.${system}\\.(${regex})$"
+    tmp="$(mktemp)" || return 1
+
+    if [[ -t 1 ]] && command -v gum >/dev/null 2>&1; then
+        gum spin --spinner dot --title "Validating nixpkgs names..." -- \
+            sh -c 'nix search nixpkgs "$1" --offline --json >"$2" 2>/dev/null' \
+            _ "$query" "$tmp"
+    else
+        nix search nixpkgs "$query" --offline --json >"$tmp" 2>/dev/null
+    fi
+
+    (( $? == 0 )) || { rm -f "$tmp"; return 1; }
+
+    # Extract package name and description using tab as delimiter
+    while IFS=$'\t' read -r name desc; do
+        found["$name"]="$desc"
+    done < <(
+        jq -r 'to_entries[] | "\(.key | split(".")[-1])\t\(.value.description)"' "$tmp"
+    )
+
+    rm -f "$tmp"
+
+    for package in "$@"; do
+        local color description
+        if [[ ${found[$package]+_} ]]; then
+            color="$COL_GREEN"
+            description="${found[$package]}"
+        else
+            color="$COL_RED"
+            description="-"
+        fi
+
+        # Disable colors for non-tty output
+        [[ -t 1 ]] || color=
+        printf '%s%-*s : %s%s\n' "$color" "$width" "$package" "$description" "$COL_RESET"
+    done
 }
 
 
@@ -81,7 +161,7 @@ complete -F _open_autocomplete open
 # Nixos rebuild rebuild switch helper
 function nrs() {
     local flakepath="/etc/nixos"
-    nh os switch "${flakepath}" --hostname "${HOSTNAME}" --no-nom
+    nh os switch "${flakepath}" --hostname "${HOSTNAME}" --no-rom
 }
 
 # Commands that should be applied only for interactive shells.
@@ -99,7 +179,6 @@ shopt -s globstar
 shopt -s checkjobs
 
 alias cat=bat
-alias pdfzf='firefox $(fzf) &'
 alias ll='ls -lah'
 alias la='ls -a'
 alias gis='git status'
