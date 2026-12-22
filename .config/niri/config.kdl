@@ -561,7 +561,7 @@ binds {
 }
     Mod+Return hotkey-overlay-title="Terminal" { spawn "foot"; }
     Mod+M hotkey-overlay-title="Rofi" { spawn "fuzzel"; }
-    Mod+B hotkey-overlay-title="Brave" { spawn "brave"; }
+    Mod+B hotkey-overlay-title="Brave" { spawn "brave-origin"; }
     Mod+Alt+L hotkey-overlay-title="Lock the Screen" { spawn "bash" "-c" "hyprlock & sleep 0.5; systemctl suspend"; }
     Mod+Alt+Space hotkey-overlay-title="Lock the Screen" { spawn "bash" "-c" "niri msg action switch-layout next"; }
     Mod+Alt+Delete hotkey-overlay-title="Poweroff the System" {spawn "poweroff";}
@@ -592,11 +592,13 @@ binds {
     Mod+Up    { focus-window-up; }
     Mod+Right { focus-column-right; }
     Mod+H     { focus-column-left; }
-    Mod+J     { focus-workspace-down; }
-    Mod+K     { focus-workspace-up; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+    Mod+P     { focus-workspace-up; }
+    Mod+N     { focus-workspace-down; }
     Alt+Tab     { focus-window-down-or-top; }
     Alt+Shift+Tab     { focus-window-up-or-bottom; }
-    Mod+L     { focus-column-right; }
 
     Mod+Shift+Left  { move-column-left; }
     Mod+Shift+Down  { move-window-down; }
@@ -741,9 +743,9 @@ binds {
     // Mod+Q { consume-or-expel-window-right; }
 
     // Consume one window from the right to the bottom of the focused column.
-    //Mod+Comma  { consume-window-into-column; }
+    Mod+Comma  { consume-window-into-column; }
     // Expel the bottom window from the focused column to the right.
-    // Mod+Period { expel-window-from-column; }
+     Mod+Period { expel-window-from-column; }
 
     // Mod+R { switch-preset-column-width; }
     // Mod+Shift+R { switch-preset-window-height; }
@@ -811,5 +813,5 @@ binds {
 
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.
-    Mod+P { spawn-sh "niri msg pick-color | rg -o --regexp '#[0-9A-Fa-f]{6}' | wl-copy"; }
+    //Mod+P { spawn-sh "niri msg pick-color | rg -o --regexp '#[0-9A-Fa-f]{6}' | wl-copy"; }
 }
